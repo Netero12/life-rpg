@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NETERO — Life RPG</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f; --bg2: #0f0f1a; --panel: #12121e; --panel2: #1a1a2e;
+    --border: #2a2a4a; --border-glow: #4a3a8a;
+    --gold: #c9a84c; --gold2: #f0c060; --gold-dim: #6b5520;
+    --purple: #7c4dff; --purple2: #a370ff;
+    --green: #00e676; --red: #ff5252; --blue: #40c4ff; --orange: #ff9800;
+    --text: #e8e0f0; --text-dim: #8070a0; --text-faint: #4a3d6a;
+    /* Rarity colors */
+    --rarity-typique: #9e9e9e;
+    --rarity-atypique: #4caf50;
+    --rarity-rare: #2196f3;
+    --rarity-epique: #9c27b0;
+    --rarity-legendaire: #ff9800;
+    /* Nexus */
+    --nexus: #00e5ff;
+    --nexus-dim: #004d5a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Crimson Pro',Georgia,serif; font-size:16px; min-height:100vh; overflow-x:hidden; }
+  body::before { content:''; position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px); pointer-events:none; z-index:9999; }
+
+  .stars { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .star { position:absolute; background:white; border-radius:50%; animation:twinkle var(--dur,3s) ease-in-out infinite var(--delay,0s); }
+  @keyframes twinkle { 0%,100%{opacity:var(--min,0.1)} 50%{opacity:var(--max,0.6)} }
+
+  .app { position:relative; z-index:1; max-width:1280px; margin:0 auto; padding:20px; }
+
+  /* HEADER */
+  .header { text-align:center; padding:30px 0 10px; }
+  .header-title { font-family:'Cinzel Decorative',serif; font-size:clamp(26px,5vw,50px); font-weight:900; background:linear-gradient(135deg,#c9a84c 0%,#f0c060 40%,#fff8e0 60%,#c9a84c 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:4px; filter:drop-shadow(0 0 20px rgba(201,168,76,0.4)); }
+  .header-line { width:200px; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); margin:12px auto; }
+  .header-subtitle { font-family:'Cinzel',serif; font-size:11px; letter-spacing:6px; color:var(--text-dim); text-transform:uppercase; }
+  .date-display { font-family:'Cinzel',serif; font-size:11px; color:var(--text-dim); letter-spacing:3px; text-align:center; margin:10px 0 20px; }
+
+  /* NEXUS HEADER BAR */
+  .nexus-bar { display:flex; justify-content:center; align-items:center; gap:12px; margin-bottom:20px; }
+  .nexus-display { display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--nexus-dim); border-radius:4px; padding:8px 20px; }
+  .nexus-icon { font-size:20px; filter:drop-shadow(0 0 6px var(--nexus)); }
+  .nexus-label { font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:var(--text-dim); }
+  .nexus-amount { font-family:'Cinzel Decorative',serif; font-size:22px; color:var(--nexus); filter:drop-shadow(0 0 8px rgba(0,229,255,0.4)); }
+
+  /* MAIN GRID */
+  .main-grid { display:grid; grid-template-columns:300px 1fr; gap:20px; align-items:start; }
+  @media(max-width:768px){ .main-grid{grid-template-columns:1fr} }
+
+  /* PANELS */
+  .panel { background:var(--panel); border:1px solid var(--border); border-radius:4px; padding:20px; position:relative; overflow:hidden; }
+  .panel::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(124,77,255,0.03) 0%,transparent 60%); pointer-events:none; }
+  .pc { position:absolute; width:12px; height:12px; border-color:var(--gold-dim); border-style:solid; }
+  .pc.tl{top:4px;left:4px;border-width:1px 0 0 1px} .pc.tr{top:4px;right:4px;border-width:1px 1px 0 0}
+  .pc.bl{bottom:4px;left:4px;border-width:0 0 1px 1px} .pc.br{bottom:4px;right:4px;border-width:0 1px 1px 0}
+  .panel-title { font-family:'Cinzel',serif; font-size:11px; letter-spacing:4px; color:var(--gold); text-transform:uppercase; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+  .sep { height:1px; background:var(--border); margin:14px 0; }
+
+  /* AVATAR */
+  .avatar-zone { display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom:18px; }
+  .avatar-svg-wrap { width:130px; height:170px; }
+  .avatar-svg-wrap svg { width:100%; height:100%; filter:drop-shadow(0 0 15px rgba(201,168,76,0.25)); }
+  .char-name { font-family:'Cinzel Decorative',serif; font-size:17px; font-weight:700; background:linear-gradient(135deg,var(--gold),var(--gold2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:2px; }
+  .char-class { font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:var(--purple2); text-transform:uppercase; }
+  .level-badge { display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,var(--panel2),var(--bg)); border:1px solid var(--gold-dim); border-radius:3px; padding:5px 14px; }
+  .level-label { font-family:'Cinzel',serif; font-size:9px; color:var(--text-dim); letter-spacing:2px; }
+  .level-num { font-family:'Cinzel Decorative',serif; font-size:20px; font-weight:700; color:var(--gold2); line-height:1; }
+
+  /* STAT BARS */
+  .stat-bars { display:flex; flex-direction:column; gap:9px; margin-bottom:14px; }
+  .stat-bar-row { display:flex; flex-direction:column; gap:3px; }
+  .sbl { display:flex; justify-content:space-between; font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:var(--text-dim); }
+  .sbl span:last-child { color:var(--text); }
+  .bar-track { height:8px; background:rgba(255,255,255,0.05); border-radius:2px; border:1px solid rgba(255,255,255,0.06); overflow:hidden; }
+  .bar-fill { height:100%; border-radius:2px; transition:width 0.8s cubic-bezier(0.25,0.46,0.45,0.94); position:relative; overflow:hidden; }
+  .bar-fill::after { content:''; position:absolute; top:0;left:-100%;right:0;bottom:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent); animation:shimmer 2s ease-in-out infinite; }
+  @keyframes shimmer{to{left:100%}}
+  .bar-xp .bar-fill{background:linear-gradient(90deg,var(--gold-dim),var(--gold))}
+  .bar-hp .bar-fill{background:linear-gradient(90deg,#8b0000,var(--red))}
+  .bar-mp .bar-fill{background:linear-gradient(90deg,#001e5a,var(--blue))}
+  .bar-streak .bar-fill{background:linear-gradient(90deg,#4a1a00,var(--orange))}
+
+  /* ATTRS */
+  .attrs { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
+  .attr-item { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:3px; padding:7px; text-align:center; }
+  .attr-icon { font-size:16px; margin-bottom:2px; }
+  .attr-name { font-family:'Cinzel',serif; font-size:7px; letter-spacing:1px; color:var(--text-faint); text-transform:uppercase; margin-bottom:1px; }
+  .attr-val { font-family:'Cinzel',serif; font-size:13px; font-weight:700; color:var(--gold2); }
+
+  /* RIGHT COL */
+  .right-col { display:flex; flex-direction:column; gap:18px; }
+
+  /* TABS */
+  .tab-nav { display:flex; gap:3px; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:4px; flex-wrap:wrap; }
+  .tab-btn { flex:1; min-width:80px; padding:7px 4px; background:none; border:none; cursor:pointer; font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; border-radius:3px; transition:all 0.2s; }
+  .tab-btn:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+  .tab-btn.active{background:var(--panel2);color:var(--gold);border:1px solid var(--border-glow)}
+  .tab-content{display:none} .tab-content.active{display:block}
+
+  /* QUESTS */
+  .quest-date-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .quest-progress-text { font-family:'Cinzel',serif; font-size:10px; color:var(--text-dim); letter-spacing:2px; }
+  .quest-progress-num { color:var(--gold); }
+  .quests-list { display:flex; flex-direction:column; gap:7px; }
+  .quest-item { display:flex; align-items:center; gap:11px; padding:11px 13px; background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:3px; cursor:pointer; transition:all 0.25s; user-select:none; }
+  .quest-item:hover{border-color:var(--border-glow)}
+  .quest-item.done{background:rgba(0,230,118,0.04);border-color:rgba(0,230,118,0.2);opacity:0.7}
+  .quest-item.done .quest-name{text-decoration:line-through;color:var(--text-dim)}
+  .quest-item.bonus{border-color:rgba(201,168,76,0.2);background:rgba(201,168,76,0.03)}
+  .quest-check { width:21px;height:21px;border:2px solid var(--border-glow);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;transition:all 0.2s; }
+  .quest-item.done .quest-check{background:var(--green);border-color:var(--green);color:#000}
+  .quest-icon{font-size:19px;flex-shrink:0}
+  .quest-info{flex:1}
+  .quest-name{font-size:14px;color:var(--text);line-height:1.3}
+  .quest-desc{font-size:11px;color:var(--text-dim);font-style:italic;margin-top:1px}
+  .quest-rewards { display:flex; flex-direction:column; align-items:flex-end; gap:2px; flex-shrink:0; }
+  .quest-xp{font-family:'Cinzel',serif;font-size:10px;color:var(--gold);letter-spacing:1px;font-weight:600}
+  .quest-nx{font-family:'Cinzel',serif;font-size:10px;color:var(--nexus);letter-spacing:1px;font-weight:600}
+  .bonus-badge{font-family:'Cinzel',serif;font-size:7px;letter-spacing:1px;color:var(--gold);background:rgba(201,168,76,0.1);border:1px solid var(--gold-dim);border-radius:2px;padding:1px 4px;text-transform:uppercase}
+  .daily-bonus{margin-top:14px;padding:13px;background:linear-gradient(135deg,rgba(201,168,76,0.08),rgba(124,77,255,0.08));border:1px solid var(--gold-dim);border-radius:3px;text-align:center}
+  .daily-bonus-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:5px}
+  .daily-bonus-text{font-size:13px;color:var(--text);font-style:italic}
+
+  /* OBJECTIVES */
+  .obj-sections{display:flex;flex-direction:column;gap:22px}
+  .obj-section-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:4px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+  .obj-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+  .obj-ct{color:var(--green)} .obj-mt{color:var(--blue)} .obj-lt{color:var(--gold)}
+  .obj-list{display:flex;flex-direction:column;gap:7px}
+  .obj-item{display:flex;align-items:flex-start;gap:11px;padding:11px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:3px;cursor:pointer;transition:all 0.2s}
+  .obj-item:hover{border-color:var(--border-glow)}
+  .obj-item.done{opacity:0.5}
+  .obj-item.done .obj-name{text-decoration:line-through;color:var(--text-dim)}
+  .obj-check{width:19px;height:19px;border:2px solid var(--border-glow);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;margin-top:2px}
+  .obj-item.done .obj-check{background:var(--green);border-color:var(--green);color:#000}
+  .obj-name{font-size:14px;color:var(--text)}
+  .obj-reward{font-size:11px;color:var(--gold);font-style:italic;margin-top:2px}
+
+  /* ===== BOUTIQUE ===== */
+  .shop-intro{font-size:13px;color:var(--text-dim);font-style:italic;margin-bottom:18px;line-height:1.6;border-left:2px solid var(--nexus-dim);padding-left:12px}
+  .rarity-section{margin-bottom:24px}
+  .rarity-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:4px;margin-bottom:12px;display:flex;align-items:center;gap:10px;text-transform:uppercase}
+  .rarity-title::after{content:'';flex:1;height:1px;background:var(--border)}
+  .rt-typique{color:var(--rarity-typique)} .rt-atypique{color:var(--rarity-atypique)}
+  .rt-rare{color:var(--rarity-rare)} .rt-epique{color:var(--rarity-epique)} .rt-legendaire{color:var(--rarity-legendaire)}
+
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .shop-card{background:rgba(255,255,255,0.02);border-radius:4px;padding:14px 10px;text-align:center;transition:all 0.25s;position:relative;overflow:hidden;cursor:pointer}
+  .shop-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.2s}
+  .shop-card:hover::before{opacity:1}
+  .shop-card:hover{transform:translateY(-3px)}
+
+  /* rarity borders */
+  .shop-card.r-typique{border:1px solid rgba(158,158,158,0.3)}
+  .shop-card.r-typique::before{background:radial-gradient(circle at top,rgba(158,158,158,0.06),transparent)}
+  .shop-card.r-typique:hover{box-shadow:0 6px 20px rgba(158,158,158,0.15)}
+  .shop-card.r-atypique{border:1px solid rgba(76,175,80,0.35)}
+  .shop-card.r-atypique::before{background:radial-gradient(circle at top,rgba(76,175,80,0.07),transparent)}
+  .shop-card.r-atypique:hover{box-shadow:0 6px 20px rgba(76,175,80,0.2)}
+  .shop-card.r-rare{border:1px solid rgba(33,150,243,0.35)}
+  .shop-card.r-rare::before{background:radial-gradient(circle at top,rgba(33,150,243,0.07),transparent)}
+  .shop-card.r-rare:hover{box-shadow:0 6px 20px rgba(33,150,243,0.2)}
+  .shop-card.r-epique{border:1px solid rgba(156,39,176,0.4)}
+  .shop-card.r-epique::before{background:radial-gradient(circle at top,rgba(156,39,176,0.08),transparent)}
+  .shop-card.r-epique:hover{box-shadow:0 6px 20px rgba(156,39,176,0.25)}
+  .shop-card.r-legendaire{border:1px solid rgba(255,152,0,0.45);background:rgba(255,152,0,0.03)}
+  .shop-card.r-legendaire::before{background:radial-gradient(circle at top,rgba(255,152,0,0.1),transparent)}
+  .shop-card.r-legendaire:hover{box-shadow:0 8px 25px rgba(255,152,0,0.3)}
+
+  .shop-card.locked{opacity:0.35;cursor:not-allowed}
+  .shop-card.locked:hover{transform:none;box-shadow:none}
+  .shop-card.owned{opacity:0.6}
+  .shop-card.owned::after{content:'✓ Acheté';position:absolute;top:6px;right:7px;font-size:9px;font-family:'Cinzel',serif;color:var(--green);letter-spacing:1px}
+
+  .shop-icon{font-size:30px;margin-bottom:8px;line-height:1}
+  .shop-name{font-size:13px;color:var(--text);margin-bottom:6px;line-height:1.3}
+  .shop-price{display:flex;align-items:center;justify-content:center;gap:4px;font-family:'Cinzel',serif;font-size:11px;font-weight:600}
+  .shop-price-val{color:var(--nexus)}
+  .shop-price-icon{font-size:12px}
+  .shop-lock-reason{font-size:10px;color:var(--red);font-style:italic;margin-top:4px;line-height:1.3}
+  .rarity-gem{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+  /* TROPHEES */
+  .trophies-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:11px}
+  .trophy-card{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:4px;padding:15px 10px;text-align:center;transition:all 0.2s}
+  .trophy-card.earned{border-color:var(--gold-dim);background:rgba(201,168,76,0.06)}
+  .trophy-card.earned:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(201,168,76,0.15)}
+  .trophy-icon{font-size:28px;margin-bottom:7px;filter:grayscale(1);transition:filter 0.3s}
+  .trophy-card.earned .trophy-icon{filter:none}
+  .trophy-name{font-family:'Cinzel',serif;font-size:8px;letter-spacing:1px;color:var(--text-dim);text-transform:uppercase;margin-bottom:3px}
+  .trophy-card.earned .trophy-name{color:var(--gold)}
+  .trophy-desc{font-size:10px;color:var(--text-faint);font-style:italic;line-height:1.3}
+  .trophy-card.earned .trophy-desc{color:var(--text-dim)}
+
+  /* SILENCEPAW TRACKER */
+  .sp-tracker{margin-top:14px;padding:13px;background:rgba(64,196,255,0.04);border:1px solid rgba(64,196,255,0.15);border-radius:3px}
+  .sp-title{font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;color:var(--blue);margin-bottom:10px}
+  .sp-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .sp-stat{text-align:center}
+  .sp-stat-val{font-family:'Cinzel',serif;font-size:17px;color:var(--blue)}
+  .sp-stat-label{font-size:10px;color:var(--text-dim)}
+  .sp-input-row{display:flex;gap:6px;margin-top:10px}
+  .sp-input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:6px 10px;color:var(--text);font-size:13px;font-family:'Crimson Pro',serif;outline:none}
+  .sp-input:focus{border-color:var(--blue)}
+  .sp-add-btn{background:rgba(64,196,255,0.1);border:1px solid rgba(64,196,255,0.3);border-radius:3px;color:var(--blue);font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;padding:6px 10px;cursor:pointer;transition:all 0.2s}
+  .sp-add-btn:hover{background:rgba(64,196,255,0.2)}
+
+  /* MONTHLY REVENUE */
+  .revenue-input-zone{margin-top:10px;padding:10px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:3px}
+  .revenue-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px}
+  .revenue-row{display:flex;gap:6px}
+  .revenue-status{font-size:11px;margin-top:6px;color:var(--text-dim);font-style:italic}
+
+  /* NOTIFS */
+  .notif-container{position:fixed;top:20px;right:20px;z-index:10000;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+  .notif{background:var(--panel2);border:1px solid var(--gold-dim);border-radius:4px;padding:11px 15px;min-width:210px;max-width:290px;animation:notifIn 0.4s cubic-bezier(0.25,0.46,0.45,0.94) forwards;position:relative;overflow:hidden}
+  .notif::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold-dim),var(--gold))}
+  .notif-title{font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;color:var(--gold);margin-bottom:3px}
+  .notif-text{font-size:12px;color:var(--text)}
+  @keyframes notifIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes notifOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(20px)}}
+
+  /* XP POP */
+  .xp-pop{position:fixed;pointer-events:none;z-index:9998;font-family:'Cinzel Decorative',serif;font-size:17px;color:var(--gold);font-weight:700;text-shadow:0 0 10px rgba(201,168,76,0.6);animation:xpFloat 1.5s ease-out forwards}
+  .nx-pop{position:fixed;pointer-events:none;z-index:9998;font-family:'Cinzel Decorative',serif;font-size:17px;color:var(--nexus);font-weight:700;text-shadow:0 0 10px rgba(0,229,255,0.5);animation:xpFloat 1.5s ease-out forwards}
+  @keyframes xpFloat{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(1.3)}}
+
+  /* LEVEL UP */
+  .levelup-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99998;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.4s}
+  .levelup-overlay.active{opacity:1;pointer-events:all}
+  .levelup-box{background:var(--panel);border:2px solid var(--gold);border-radius:6px;padding:45px;text-align:center;position:relative;animation:levelpulse 0.6s ease-out;max-width:400px;width:90%}
+  @keyframes levelpulse{0%{transform:scale(0.8);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+  .levelup-title{font-family:'Cinzel Decorative',serif;font-size:10px;letter-spacing:6px;color:var(--gold);margin-bottom:14px}
+  .levelup-num{font-family:'Cinzel Decorative',serif;font-size:68px;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin:8px 0}
+  .levelup-msg{font-size:15px;color:var(--text-dim);font-style:italic;margin-bottom:22px}
+  .levelup-close{font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:var(--gold);background:none;border:1px solid var(--gold-dim);border-radius:3px;padding:9px 22px;cursor:pointer;text-transform:uppercase;transition:all 0.2s}
+  .levelup-close:hover{background:var(--gold);color:#000}
+
+  /* PURCHASE CONFIRM */
+  .confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:99997;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s}
+  .confirm-overlay.active{opacity:1;pointer-events:all}
+  .confirm-box{background:var(--panel);border-radius:6px;padding:35px;text-align:center;max-width:360px;width:90%}
+  .confirm-icon{font-size:44px;margin-bottom:12px}
+  .confirm-name{font-family:'Cinzel',serif;font-size:14px;letter-spacing:2px;color:var(--text);margin-bottom:6px}
+  .confirm-price-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:18px}
+  .confirm-price{font-family:'Cinzel Decorative',serif;font-size:24px;color:var(--nexus)}
+  .confirm-btns{display:flex;gap:10px;justify-content:center}
+  .confirm-btn{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;border-radius:3px;padding:10px 20px;cursor:pointer;border:none;text-transform:uppercase;transition:all 0.2s}
+  .confirm-yes{background:var(--nexus);color:#000;font-weight:700}
+  .confirm-yes:hover{filter:brightness(1.1)}
+  .confirm-no{background:none;border:1px solid var(--border);color:var(--text-dim)}
+  .confirm-no:hover{border-color:var(--red);color:var(--red)}
+  .confirm-warn{font-size:11px;color:var(--red);font-style:italic;margin-bottom:14px}
+
+  .reset-btn{font-family:'Cinzel',serif;font-size:8px;letter-spacing:2px;color:var(--text-faint);background:none;border:1px solid var(--border);border-radius:3px;padding:5px 10px;cursor:pointer;text-transform:uppercase;transition:all 0.2s;margin-top:10px;display:block;width:100%}
+  .reset-btn:hover{color:var(--red);border-color:var(--red)}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="notif-container" id="notifContainer"></div>
+
+<div class="levelup-overlay" id="levelupOverlay">
+  <div class="levelup-box">
+    <div class="levelup-title">⚔ NIVEAU SUPÉRIEUR ⚔</div>
+    <div class="levelup-num" id="levelupNum">2</div>
+    <div class="levelup-msg" id="levelupMsg">Netero grandit.</div>
+    <button class="levelup-close" onclick="closeLevelup()">Continuer</button>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box" id="confirmBox">
+    <div class="confirm-icon" id="confirmIcon">🛒</div>
+    <div class="confirm-name" id="confirmName"></div>
+    <div class="confirm-price-row">
+      <span style="font-size:18px">◈</span>
+      <span class="confirm-price" id="confirmPrice"></span>
+      <span style="font-family:'Cinzel',serif;font-size:11px;color:var(--text-dim)">NEXUS</span>
+    </div>
+    <div class="confirm-warn" id="confirmWarn"></div>
+    <div class="confirm-btns">
+      <button class="confirm-btn confirm-yes" onclick="doPurchase()">Acheter</button>
+      <button class="confirm-btn confirm-no" onclick="closeConfirm()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="header">
+    <div class="header-title">⚔ NETERO ⚔</div>
+    <div class="header-line"></div>
+    <div class="header-subtitle">Life RPG — La Quête vers la Liberté</div>
+  </div>
+  <div class="date-display" id="dateDisplay"></div>
+
+  <!-- NEXUS BAR -->
+  <div class="nexus-bar">
+    <div class="nexus-display">
+      <span class="nexus-icon">◈</span>
+      <div>
+        <div class="nexus-label">NEXUS</div>
+        <div class="nexus-amount" id="nexusAmount">0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- LEFT: CHARACTER -->
+    <div class="panel char-panel">
+      <div class="pc tl"></div><div class="pc tr"></div><div class="pc bl"></div><div class="pc br"></div>
+      <div class="panel-title">⚔ Personnage</div>
+      <div class="avatar-zone">
+        <div class="avatar-svg-wrap" id="avatarWrap"></div>
+        <div class="char-name">NETERO</div>
+        <div class="char-class" id="charClass">Apprenti Entrepreneur</div>
+        <div class="level-badge">
+          <span class="level-label">NIVEAU</span>
+          <span class="level-num" id="levelNum">1</span>
+        </div>
+      </div>
+      <div class="stat-bars">
+        <div class="stat-bar-row">
+          <div class="sbl"><span>✦ XP</span><span id="xpText">0/100</span></div>
+          <div class="bar-track bar-xp"><div class="bar-fill" id="xpBar" style="width:0%"></div></div>
+        </div>
+        <div class="stat-bar-row">
+          <div class="sbl"><span>♥ MORAL</span><span id="hpText">70/100</span></div>
+          <div class="bar-track bar-hp"><div class="bar-fill" id="hpBar" style="width:70%"></div></div>
+        </div>
+        <div class="stat-bar-row">
+          <div class="sbl"><span>◆ FOCUS</span><span id="mpText">50/100</span></div>
+          <div class="bar-track bar-mp"><div class="bar-fill" id="mpBar" style="width:50%"></div></div>
+        </div>
+        <div class="stat-bar-row">
+          <div class="sbl"><span>🔥 STREAK</span><span id="streakText">0 jours</span></div>
+          <div class="bar-track bar-streak"><div class="bar-fill" id="streakBar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="attrs" id="attrsGrid"></div>
+
+      <div class="sp-tracker">
+        <div class="sp-title">◈ SILENCEPAW</div>
+        <div class="sp-stats">
+          <div class="sp-stat"><div class="sp-stat-val" id="spSales">0</div><div class="sp-stat-label">Ventes</div></div>
+          <div class="sp-stat"><div class="sp-stat-val" id="spRevenue">0€</div><div class="sp-stat-label">Revenus</div></div>
+          <div class="sp-stat"><div class="sp-stat-val" id="spMonthly">0€</div><div class="sp-stat-label">Mensuel</div></div>
+        </div>
+        <div class="sp-input-row">
+          <input class="sp-input" id="spSaleInput" type="number" min="0" placeholder="Montant vente (€)">
+          <button class="sp-add-btn" onclick="addSale()">+ Vente</button>
+        </div>
+        <div class="revenue-input-zone">
+          <div class="revenue-label">REVENU MENSUEL DÉCLARÉ</div>
+          <div class="revenue-row">
+            <input class="sp-input" id="monthlyInput" type="number" min="0" placeholder="€ / mois" style="font-size:13px">
+            <button class="sp-add-btn" onclick="setMonthly()">✓</button>
+          </div>
+          <div class="revenue-status" id="revenueStatus">Déclare ton revenu mensuel pour débloquer des récompenses rares.</div>
+        </div>
+      </div>
+      <button class="reset-btn" onclick="confirmReset()">↺ Réinitialiser les quêtes du jour</button>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-col">
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('quetes')">⚔ Quêtes</button>
+        <button class="tab-btn" onclick="switchTab('objectifs')">◎ Objectifs</button>
+        <button class="tab-btn" onclick="switchTab('boutique')">◈ Boutique</button>
+        <button class="tab-btn" onclick="switchTab('trophees')">★ Trophées</button>
+      </div>
+
+      <!-- QUETES -->
+      <div class="tab-content active panel" id="tab-quetes">
+        <div class="pc tl"></div><div class="pc tr"></div><div class="pc bl"></div><div class="pc br"></div>
+        <div class="quest-date-header">
+          <div class="panel-title" style="margin:0;border:none;padding:0">⚔ Quêtes Journalières</div>
+          <div class="quest-progress-text"><span class="quest-progress-num" id="doneCount">0</span> / <span id="totalCount">0</span></div>
+        </div>
+        <div class="quests-list" id="questsList"></div>
+        <div class="daily-bonus" id="dailyBonusZone" style="display:none">
+          <div class="daily-bonus-title">✦ JOURNÉE PARFAITE — +50 XP & +25 ◈ NEXUS ✦</div>
+          <div class="daily-bonus-text" id="dailyBonusText"></div>
+        </div>
+      </div>
+
+      <!-- OBJECTIFS -->
+      <div class="tab-content panel" id="tab-objectifs">
+        <div class="pc tl"></div><div class="pc tr"></div><div class="pc bl"></div><div class="pc br"></div>
+        <div class="panel-title">◎ Objectifs</div>
+        <div class="obj-sections" id="objSections"></div>
+      </div>
+
+      <!-- BOUTIQUE -->
+      <div class="tab-content panel" id="tab-boutique">
+        <div class="pc tl"></div><div class="pc tr"></div><div class="pc bl"></div><div class="pc br"></div>
+        <div class="panel-title">◈ Boutique Nexus</div>
+        <div class="shop-intro">Dépense tes Nexus pour t'accorder des récompenses réelles. Chaque achat est un contrat avec toi-même — tu t'accordes ce plaisir parce que tu l'as gagné. Les récompenses rares, épiques et légendaires nécessitent des revenus dropshipping réguliers prouvés.</div>
+        <div id="shopContent"></div>
+      </div>
+
+      <!-- TROPHEES -->
+      <div class="tab-content panel" id="tab-trophees">
+        <div class="pc tl"></div><div class="pc tr"></div><div class="pc bl"></div><div class="pc br"></div>
+        <div class="panel-title">★ Trophées</div>
+        <div class="trophies-grid" id="trophiesGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== QUEST DATA =====
+const QUESTS = [
+  { id:'wake',    icon:'🌅', name:'Se lever avant 10h30',       desc:'Le héros ne dort pas pendant que le monde tourne',   xp:15, nx:2, category:'routine' },
+  { id:'bed',     icon:'🌙', name:'Se coucher avant 2h30',      desc:'La discipline commence la nuit',                     xp:10, nx:2, category:'routine' },
+  { id:'meditat', icon:'🧘', name:'5 min de méditation',        desc:'Calmer l\'esprit pour aiguiser l\'épée',            xp:15, nx:2, category:'mental' },
+  { id:'walk',    icon:'👟', name:'10 000 pas aujourd\'hui',    desc:'Le corps en mouvement, l\'esprit suit',              xp:20, nx:2, category:'sport' },
+  { id:'gym',     icon:'💪', name:'Séance de salle',            desc:'Quête bonus — corps de titan en construction',       xp:40, nx:7, category:'sport', bonus:true },
+  { id:'vaissel', icon:'🍽️', name:'Faire la vaisselle',         desc:'Un espace propre = un esprit propre',               xp:8,  nx:2, category:'maison' },
+  { id:'sp',      icon:'🐾', name:'15 min sur SilencePaw',      desc:'Pub, research, contenu — avance même un peu',       xp:30, nx:2, category:'business' },
+  { id:'noalco',  icon:'🚫', name:'Pas d\'alcool excessif',     desc:'Protège ton moral et ta récupération',              xp:12, nx:2, category:'mental' },
+];
+
+// ===== SHOP DATA =====
+// revReq: monthly revenue required (0 = none)
+const SHOP_ITEMS = [
+  // TYPIQUE
+  { id:'kebab',   rarity:'typique',   icon:'🥙', name:'Kebab / fast-food',           price:100,  revReq:0 },
+  // ATYPIQUE
+  { id:'sushi',   rarity:'atypique',  icon:'🍣', name:'Sushi à volonté',             price:300,  revReq:0 },
+  { id:'tshirt',  rarity:'atypique',  icon:'👕', name:'T-shirt au choix',            price:300,  revReq:0 },
+  { id:'massage', rarity:'atypique',  icon:'💆', name:'Massage',                     price:500,  revReq:0 },
+  { id:'spa',     rarity:'atypique',  icon:'🛁', name:'Journée spa',                 price:500,  revReq:0 },
+  // RARE
+  { id:'montre',  rarity:'rare',      icon:'⌚', name:'Montre classique',            price:600,  revReq:500 },
+  { id:'gastro',  rarity:'rare',      icon:'🍽️', name:'Restaurant gastronomique x2', price:1200, revReq:500 },
+  { id:'weekend', rarity:'rare',      icon:'🏕️', name:'Week-end escapade',           price:2000, revReq:500 },
+  { id:'wkamour', rarity:'rare',      icon:'💑', name:'Week-end en amoureux',        price:3000, revReq:1000 },
+  { id:'luxwatch',rarity:'rare',      icon:'⌚', name:'Montre de luxe',              price:6000, revReq:3000 },
+  // EPIQUE
+  { id:'moto',    rarity:'epique',    icon:'🏍️', name:'Moto',                       price:10000,revReq:5000 },
+  { id:'voiture', rarity:'epique',    icon:'🚗', name:'Voiture basique',             price:50000,revReq:5000 },
+  { id:'voiturex',rarity:'epique',    icon:'🏎️', name:'Voiture de luxe',            price:200000,revReq:5000 },
+  // LEGENDAIRE
+  { id:'maison',  rarity:'legendaire',icon:'🏠', name:'Maison / appartement',        price:999999,revReq:10000 },
+];
+
+const RARITY_ORDER = ['typique','atypique','rare','epique','legendaire'];
+const RARITY_LABELS = {typique:'Typique',atypique:'Atypique',rare:'Rare',epique:'Épique',legendaire:'Légendaire'};
+const RARITY_COLORS = {typique:'var(--rarity-typique)',atypique:'var(--rarity-atypique)',rare:'var(--rarity-rare)',epique:'var(--rarity-epique)',legendaire:'var(--rarity-legendaire)'};
+
+// ===== OBJECTIVES =====
+const OBJECTIVES = {
+  court:[
+    {id:'ft',    name:'Réponse écrite de France Travail',        icon:'📋', reward:'🎉 +200 XP & +100 ◈'},
+    {id:'ads',   name:'Lancer les premières pubs Meta',          icon:'📣', reward:'🎉 +200 XP & +100 ◈'},
+    {id:'sale1', name:'Première vente SilencePaw',               icon:'💰', reward:'🎉 +300 XP & +150 ◈'},
+    {id:'sleep7',name:'Rythme régulier 7 jours d\'affilée',     icon:'⏰', reward:'🎉 +150 XP & +80 ◈'},
+  ],
+  moyen:[
+    {id:'sp500', name:'SilencePaw : 500€/mois réguliers',       icon:'📈', reward:'🔓 Récompenses Rares débloquées'},
+    {id:'sp1500',name:'SilencePaw : 1 500€/mois',              icon:'🚀', reward:'🎉 +500 XP & +300 ◈'},
+    {id:'str30', name:'30 jours de streak parfait',             icon:'🔥', reward:'🎉 +400 XP & +200 ◈'},
+    {id:'tcc',   name:'Consulter un psy / TCC',                 icon:'🧠', reward:'🎉 +250 XP — acte courageux'},
+  ],
+  long:[
+    {id:'sp5k',  name:'SilencePaw : 5 000€/mois',              icon:'💎', reward:'🔓 Récompenses Épiques débloquées'},
+    {id:'sp10k', name:'10 000€/mois revenus passifs',           icon:'♾️', reward:'🔓 Légendaires débloquées + liberté totale'},
+    {id:'car',   name:'Acheter une voiture',                    icon:'🚗', reward:'La voiture elle-même 🚗'},
+    {id:'moto',  name:'Acheter une moto',                       icon:'🏍️', reward:'La moto elle-même 🏍️'},
+    {id:'house', name:'Acheter un appartement / maison',        icon:'🏠', reward:'La liberté absolue 🏠'},
+  ],
+};
+
+// ===== TROPHIES =====
+const TROPHIES = [
+  {id:'first',    icon:'⚔️', name:'Premier Pas',        desc:'1ère quête accomplie',         cond:s=>s.totalQ>=1},
+  {id:'perfect1', icon:'🌟', name:'Journée Parfaite',   desc:'Toutes les quêtes en 1 jour',  cond:s=>s.perfectDays>=1},
+  {id:'str3',     icon:'🔥', name:'Flamme Naissante',   desc:'Streak 3 jours',               cond:s=>s.maxStreak>=3},
+  {id:'str7',     icon:'⚡', name:'Semaine de Feu',     desc:'Streak 7 jours',               cond:s=>s.maxStreak>=7},
+  {id:'str30',    icon:'🏆', name:'Invincible',         desc:'Streak 30 jours',              cond:s=>s.maxStreak>=30},
+  {id:'gym10',    icon:'💪', name:'Guerrier du Fer',    desc:'10 séances de salle',          cond:s=>s.gymSessions>=10},
+  {id:'gym30',    icon:'🦁', name:'Corps de Titan',     desc:'30 séances de salle',          cond:s=>s.gymSessions>=30},
+  {id:'lvl5',     icon:'✨', name:'Ascension',          desc:'Niveau 5',                     cond:s=>s.level>=5},
+  {id:'lvl10',    icon:'👑', name:'Légende',            desc:'Niveau 10',                    cond:s=>s.level>=10},
+  {id:'sale1',    icon:'💰', name:'Marchand du Futur',  desc:'1ère vente SilencePaw',        cond:s=>s.spSales>=1},
+  {id:'sale10',   icon:'📈', name:'Entrepreneur',       desc:'10 ventes SilencePaw',         cond:s=>s.spSales>=10},
+  {id:'med7',     icon:'🧘', name:'Esprit Clair',       desc:'7 séances de méditation',      cond:s=>s.meditSessions>=7},
+  {id:'walk7',    icon:'🥾', name:'Marcheur',           desc:'7 jours à 10 000 pas',         cond:s=>s.walkDays>=7},
+  {id:'noalco7',  icon:'🌿', name:'Discipline',         desc:'7 jours sans alcool excessif', cond:s=>s.noAlcoDays>=7},
+  {id:'nx500',    icon:'◈',  name:'Thésauriseur',       desc:'500 Nexus gagnés au total',    cond:s=>s.totalNxEarned>=500},
+  {id:'nx5000',   icon:'💎', name:'Riche en Nexus',     desc:'5000 Nexus gagnés au total',   cond:s=>s.totalNxEarned>=5000},
+  {id:'sp500m',   icon:'🌊', name:'Cash Flow',          desc:'500€/mois SilencePaw',         cond:s=>s.monthlyRevenue>=500},
+  {id:'sp5000m',  icon:'🚀', name:'Décollage',          desc:'5000€/mois SilencePaw',        cond:s=>s.monthlyRevenue>=5000},
+];
+
+// ===== XP TABLE =====
+function xpForLevel(l){return Math.floor(100*Math.pow(1.4,l-1))}
+const LEVEL_TITLES=['Apprenti Entrepreneur','Aventurier en Herbe','Guerrier Déterminé','Chasseur de Liberté','Stratège du Business','Maître de Soi','Légende en Devenir','Titan Invaincu','Seigneur des Quêtes','NETERO LÉGENDAIRE'];
+
+// ===== STATE =====
+const DEF = {
+  level:1, xp:0, nexus:0, totalNxEarned:0,
+  currentStreak:0, maxStreak:0, lastCompletedDate:'', lastResetDate:'',
+  totalQ:0, perfectDays:0, gymSessions:0, meditSessions:0, walkDays:0, noAlcoDays:0,
+  spSales:0, spRevenue:0, monthlyRevenue:0,
+  moral:70, focus:50,
+  questsDone:[],
+  objDone:[],
+  purchased:[],  // {id, count}
+  trophiesEarned:[],
+};
+let state={};
+let pendingPurchase=null;
+
+function loadState(){
+  try{ const s=localStorage.getItem('netero_rpg_v3'); state=s?{...DEF,...JSON.parse(s)}:{...DEF}; }
+  catch(e){ state={...DEF}; }
+  checkDayReset();
+}
+function saveState(){ localStorage.setItem('netero_rpg_v3',JSON.stringify(state)); }
+function today(){ return new Date().toISOString().split('T')[0]; }
+
+function checkDayReset(){
+  const t=today();
+  if(state.lastResetDate===t) return;
+  const prev=state.questsDone||[];
+  const yesterday=new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yStr=yesterday.toISOString().split('T')[0];
+  const wasComplete=QUESTS.every(q=>prev.includes(q.id));
+  if(state.lastCompletedDate===yStr && wasComplete){
+    state.currentStreak++;
+  } else if(state.lastCompletedDate!==t){
+    if(prev.length>0 && !wasComplete) state.currentStreak=0;
+  }
+  state.maxStreak=Math.max(state.maxStreak,state.currentStreak);
+  state.questsDone=[];
+  state.lastResetDate=t;
+  saveState();
+}
+
+// ===== AVATAR (resembles Matisse: bald, beard, light eyes, white tee) =====
+function renderAvatar(){
+  const lvl=state.level;
+  const muscleBonus=Math.min(state.gymSessions*0.5,18);
+  const bw=44+muscleBonus; // body width
+  const aw=12+Math.min(muscleBonus*0.4,7); // arm width
+  const sy=52; // shoulder y
+  // Armor/outfit evolution
+  const shirtColor = lvl<3?'#e8e8e8':lvl<5?'#d0d0d0':lvl<7?'#c0c8e0':lvl<9?'#3a3a6a':'#c9a84c';
+  const shirtText = lvl<3?'#333':lvl<5?'#555':lvl<7?'#8090c0':lvl<9?'white':'#000';
+  const glowCol = lvl<5?'rgba(255,255,255,0.1)':lvl<8?'rgba(100,120,255,0.2)':'rgba(201,168,76,0.3)';
+  const beardColor='#5a4030';
+  const skinColor='#c8896a';
+  const eyeColor='#5a8ab0'; // light blue-grey eyes
+  const auraR=Math.min(18+lvl*3,50);
+
+  const svg=`<svg viewBox="0 0 130 175" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="100%" r="60%">
+      <stop offset="0%" stop-color="${glowCol}"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+    <radialGradient id="skingr" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#dba882"/>
+      <stop offset="100%" stop-color="${skinColor}"/>
+    </radialGradient>
+    <radialGradient id="headgr" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#e0aa80"/>
+      <stop offset="100%" stop-color="${skinColor}"/>
+    </radialGradient>
+    <filter id="softblur"><feGaussianBlur stdDeviation="1.5"/></filter>
+  </defs>
+
+  <!-- Aura glow -->
+  <ellipse cx="65" cy="168" rx="${auraR}" ry="7" fill="url(#aura)"/>
+
+  <!-- LEFT ARM -->
+  <rect x="${65-bw/2-aw+3}" y="${sy+2}" width="${aw}" height="${38+muscleBonus*0.3}" rx="${aw/2}" fill="${shirtColor}"/>
+  <!-- Forearm left -->
+  <rect x="${65-bw/2-aw+4}" y="${sy+28}" width="${aw-2}" height="18" rx="${(aw-2)/2}" fill="url(#skingr)"/>
+
+  <!-- RIGHT ARM -->
+  <rect x="${65+bw/2-3}" y="${sy+2}" width="${aw}" height="${38+muscleBonus*0.3}" rx="${aw/2}" fill="${shirtColor}"/>
+  <!-- Forearm right -->
+  <rect x="${65+bw/2-2}" y="${sy+28}" width="${aw-2}" height="18" rx="${(aw-2)/2}" fill="url(#skingr)"/>
+
+  <!-- TORSO (white tee) -->
+  <rect x="${65-bw/2}" y="${sy}" width="${bw}" height="60" rx="6" fill="${shirtColor}"/>
+  <!-- Collar V-neck -->
+  <polygon points="${65-8},${sy+4} ${65+8},${sy+4} ${65},${sy+18}" fill="white" opacity="0.15"/>
+  <!-- Tee shadow line -->
+  <line x1="${65}" y1="${sy+6}" x2="${65}" y2="${sy+55}" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
+  <!-- Level badge on chest -->
+  ${lvl>=3?`<circle cx="65" cy="${sy+30}" r="11" fill="rgba(0,0,0,0.25)" stroke="${lvl>=9?'#c9a84c':'rgba(255,255,255,0.2)'}" stroke-width="1"/>
+  <text x="65" y="${sy+34}" text-anchor="middle" font-size="9" font-family="serif" font-weight="bold" fill="${lvl>=9?'#c9a84c':'white'}">${lvl}</text>`:''}
+
+  <!-- NECK -->
+  <rect x="60" y="${sy-11}" width="10" height="15" rx="4" fill="url(#skingr)"/>
+
+  <!-- HEAD (bald, round) -->
+  <ellipse cx="65" cy="${sy-26}" rx="23" ry="25" fill="url(#headgr)"/>
+  <!-- Bald head shine -->
+  <ellipse cx="58" cy="${sy-36}" rx="9" ry="5" fill="white" opacity="0.12" transform="rotate(-20,58,${sy-36})"/>
+  <!-- Stubble shadow on top/sides -->
+  <ellipse cx="65" cy="${sy-44}" rx="20" ry="8" fill="#9a7050" opacity="0.18"/>
+  <ellipse cx="44" cy="${sy-28}" rx="4" ry="10" fill="#9a7050" opacity="0.12"/>
+  <ellipse cx="86" cy="${sy-28}" rx="4" ry="10" fill="#9a7050" opacity="0.12"/>
+
+  <!-- EARS -->
+  <ellipse cx="42" cy="${sy-24}" rx="4.5" ry="5.5" fill="url(#skingr)"/>
+  <ellipse cx="88" cy="${sy-24}" rx="4.5" ry="5.5" fill="url(#skingr)"/>
+  <ellipse cx="42" cy="${sy-24}" rx="2.5" ry="3.5" fill="${skinColor}" opacity="0.4"/>
+  <ellipse cx="88" cy="${sy-24}" rx="2.5" ry="3.5" fill="${skinColor}" opacity="0.4"/>
+
+  <!-- EYEBROWS (dark, thick) -->
+  <rect x="51" y="${sy-35}" width="12" height="3" rx="1.5" fill="#2a1a10"/>
+  <rect x="67" y="${sy-35}" width="12" height="3" rx="1.5" fill="#2a1a10"/>
+
+  <!-- EYES (light blue-grey) -->
+  <ellipse cx="57" cy="${sy-28}" rx="5" ry="5" fill="white"/>
+  <ellipse cx="73" cy="${sy-28}" rx="5" ry="5" fill="white"/>
+  <!-- Iris -->
+  <ellipse cx="57" cy="${sy-27}" rx="3.2" ry="3.5" fill="${eyeColor}"/>
+  <ellipse cx="73" cy="${sy-27}" rx="3.2" ry="3.5" fill="${eyeColor}"/>
+  <!-- Pupil -->
+  <ellipse cx="57" cy="${sy-27}" rx="1.8" ry="2" fill="#1a1010"/>
+  <ellipse cx="73" cy="${sy-27}" rx="1.8" ry="2" fill="#1a1010"/>
+  <!-- Eye shine -->
+  <ellipse cx="58.5" cy="${sy-29}" rx="0.9" ry="0.9" fill="white"/>
+  <ellipse cx="74.5" cy="${sy-29}" rx="0.9" ry="0.9" fill="white"/>
+  <!-- Eyelids top -->
+  <path d="M52,${sy-31} Q57,${sy-33} 62,${sy-31}" stroke="#2a1a10" stroke-width="1.2" fill="none"/>
+  <path d="M68,${sy-31} Q73,${sy-33} 78,${sy-31}" stroke="#2a1a10" stroke-width="1.2" fill="none"/>
+
+  <!-- NOSE -->
+  <ellipse cx="65" cy="${sy-19}" rx="2.5" ry="3" fill="#b87050" opacity="0.5"/>
+  <path d="M62,${sy-17} Q65,${sy-15} 68,${sy-17}" stroke="#b87050" stroke-width="1" fill="none" opacity="0.5"/>
+
+  <!-- BEARD (full, dark brown) -->
+  <!-- Upper lip / moustache area -->
+  <ellipse cx="65" cy="${sy-12}" rx="9" ry="4" fill="${beardColor}" opacity="0.75"/>
+  <!-- Full beard body -->
+  <ellipse cx="65" cy="${sy-4}" rx="14" ry="8" fill="${beardColor}" opacity="0.8"/>
+  <!-- Beard lower -->
+  <ellipse cx="65" cy="${sy+2}" rx="12" ry="6" fill="${beardColor}" opacity="0.7"/>
+  <!-- Cheeks -->
+  <ellipse cx="52" cy="${sy-10}" rx="7" ry="9" fill="${beardColor}" opacity="0.6"/>
+  <ellipse cx="78" cy="${sy-10}" rx="7" ry="9" fill="${beardColor}" opacity="0.6"/>
+  <!-- Beard texture lines -->
+  <line x1="60" y1="${sy-13}" x2="58" y2="${sy-2}" stroke="#3a2515" stroke-width="0.5" opacity="0.5"/>
+  <line x1="65" y1="${sy-14}" x2="65" y2="${sy+1}" stroke="#3a2515" stroke-width="0.5" opacity="0.5"/>
+  <line x1="70" y1="${sy-13}" x2="72" y2="${sy-2}" stroke="#3a2515" stroke-width="0.5" opacity="0.5"/>
+  <!-- Lips visible through beard -->
+  <path d="M60,${sy-10} Q65,${sy-8} 70,${sy-10}" stroke="#8b4a3a" stroke-width="1" fill="none" opacity="0.6"/>
+
+  <!-- LEGS -->
+  <rect x="${65-bw/2+4}" y="${sy+58}" width="${bw/2-6}" height="52" rx="5" fill="#2a2a3a"/>
+  <rect x="${65+2}" y="${sy+58}" width="${bw/2-6}" height="52" rx="5" fill="#2a2a3a"/>
+  <!-- Shoes -->
+  <ellipse cx="${65-bw/4+2}" cy="${sy+109}" rx="${bw/4+2}" ry="7" fill="#1a1a28"/>
+  <ellipse cx="${65+bw/4-2}" cy="${sy+109}" rx="${bw/4+2}" ry="7" fill="#1a1a28"/>
+
+  ${lvl>=7?`<!-- Epic glow rings -->
+  <ellipse cx="65" cy="${sy-26}" rx="28" ry="30" fill="none" stroke="${lvl>=9?'#c9a84c':'#7c4dff'}" stroke-width="1" opacity="0.3"/>
+  <ellipse cx="65" cy="${sy-26}" rx="32" ry="34" fill="none" stroke="${lvl>=9?'#c9a84c':'#7c4dff'}" stroke-width="0.5" opacity="0.15"/>`:''}
+</svg>`;
+  document.getElementById('avatarWrap').innerHTML=svg;
+}
+
+// ===== RENDER CHAR =====
+function renderChar(){
+  document.getElementById('levelNum').textContent=state.level;
+  document.getElementById('charClass').textContent=LEVEL_TITLES[Math.min(state.level-1,LEVEL_TITLES.length-1)];
+  const needed=xpForLevel(state.level);
+  document.getElementById('xpBar').style.width=Math.min((state.xp/needed)*100,100)+'%';
+  document.getElementById('xpText').textContent=`${state.xp}/${needed}`;
+  document.getElementById('hpBar').style.width=state.moral+'%';
+  document.getElementById('hpText').textContent=`${state.moral}/100`;
+  document.getElementById('mpBar').style.width=state.focus+'%';
+  document.getElementById('mpText').textContent=`${state.focus}/100`;
+  document.getElementById('streakBar').style.width=Math.min((state.currentStreak/30)*100,100)+'%';
+  document.getElementById('streakText').textContent=`${state.currentStreak} jour${state.currentStreak>1?'s':''}`;
+  document.getElementById('nexusAmount').textContent=state.nexus.toLocaleString('fr-FR');
+  document.getElementById('spSales').textContent=state.spSales;
+  document.getElementById('spRevenue').textContent=state.spRevenue+'€';
+  document.getElementById('spMonthly').textContent=state.monthlyRevenue+'€';
+
+  const attrs=[
+    {icon:'💪',name:'Force',val:Math.min(1+Math.floor(state.gymSessions/2),99)},
+    {icon:'🧠',name:'Mental',val:Math.min(1+Math.floor(state.meditSessions/2),99)},
+    {icon:'🏃',name:'Endurance',val:Math.min(1+Math.floor(state.walkDays/2),99)},
+    {icon:'💼',name:'Business',val:Math.min(1+state.spSales,99)},
+    {icon:'🔥',name:'Discipline',val:Math.min(state.maxStreak,99)},
+    {icon:'◈',name:'Nexus',val:Math.min(Math.floor(state.totalNxEarned/10),99)},
+  ];
+  document.getElementById('attrsGrid').innerHTML=attrs.map(a=>`<div class="attr-item"><div class="attr-icon">${a.icon}</div><div class="attr-name">${a.name}</div><div class="attr-val">${a.val}</div></div>`).join('');
+
+  // Revenue status
+  const rev=state.monthlyRevenue;
+  let rStatus='';
+  if(rev>=10000) rStatus='✨ Récompenses Légendaires débloquées';
+  else if(rev>=5000) rStatus='⚔ Récompenses Épiques débloquées';
+  else if(rev>=3000) rStatus='💎 Récompenses Rare+++ débloquées';
+  else if(rev>=1000) rStatus='🔵 Récompenses Rare++ débloquées';
+  else if(rev>=500) rStatus='🟢 Récompenses Rares débloquées';
+  else rStatus='Aucune récompense rare débloquée. Objectif : 500€/mois.';
+  document.getElementById('revenueStatus').textContent=rStatus;
+
+  renderAvatar();
+}
+
+// ===== RENDER QUESTS =====
+function renderQuests(){
+  const done=state.questsDone;
+  document.getElementById('doneCount').textContent=done.length;
+  document.getElementById('totalCount').textContent=QUESTS.length;
+  document.getElementById('questsList').innerHTML=QUESTS.map(q=>`
+    <div class="quest-item${done.includes(q.id)?' done':''}${q.bonus?' bonus':''}" onclick="toggleQuest('${q.id}')">
+      <div class="quest-check">${done.includes(q.id)?'✓':''}</div>
+      <div class="quest-icon">${q.icon}</div>
+      <div class="quest-info">
+        <div class="quest-name">${q.name}${q.bonus?' <span class="bonus-badge">bonus</span>':''}</div>
+        <div class="quest-desc">${q.desc}</div>
+      </div>
+      <div class="quest-rewards">
+        <div class="quest-xp">+${q.xp} XP</div>
+        <div class="quest-nx">+${q.nx} ◈</div>
+      </div>
+    </div>`).join('');
+
+  const allDone=QUESTS.every(q=>done.includes(q.id));
+  const bz=document.getElementById('dailyBonusZone');
+  bz.style.display=allDone?'block':'none';
+}
+
+// ===== RENDER OBJECTIVES =====
+function renderObj(){
+  const done=state.objDone;
+  const sects=[
+    {key:'court',label:'⚡ Court Terme',cls:'obj-ct',items:OBJECTIVES.court},
+    {key:'moyen',label:'◎ Moyen Terme',cls:'obj-mt',items:OBJECTIVES.moyen},
+    {key:'long', label:'♛ Long Terme', cls:'obj-lt',items:OBJECTIVES.long},
+  ];
+  document.getElementById('objSections').innerHTML=sects.map(s=>`
+    <div>
+      <div class="obj-section-title ${s.cls}">${s.label}</div>
+      <div class="obj-list">${s.items.map(o=>`
+        <div class="obj-item${done.includes(o.id)?' done':''}" onclick="toggleObj('${o.id}')">
+          <div class="obj-check">${done.includes(o.id)?'✓':''}</div>
+          <div style="font-size:20px;flex-shrink:0">${o.icon}</div>
+          <div class="obj-info">
+            <div class="obj-name">${o.name}</div>
+            <div class="obj-reward">🎁 ${o.reward}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+// ===== RENDER SHOP =====
+function renderShop(){
+  const rev=state.monthlyRevenue;
+  // determine unlock per item
+  function isLocked(item){
+    if(item.revReq===0) return false;
+    return rev < item.revReq;
+  }
+  function lockReason(item){
+    if(item.revReq===0) return '';
+    return `🔒 Nécessite ${item.revReq}€/mois`;
+  }
+  function purchaseCount(id){
+    const p=state.purchased.find(x=>x.id===id);
+    return p?p.count:0;
+  }
+
+  let html='';
+  for(const rar of RARITY_ORDER){
+    const items=SHOP_ITEMS.filter(i=>i.rarity===rar);
+    const col=RARITY_COLORS[rar];
+    html+=`<div class="rarity-section">
+      <div class="rarity-title rt-${rar}">
+        <span class="rarity-gem" style="background:${col};box-shadow:0 0 6px ${col}"></span>
+        ${RARITY_LABELS[rar]}
+      </div>
+      <div class="shop-grid">
+        ${items.map(item=>{
+          const locked=isLocked(item);
+          const bought=purchaseCount(item.id)>0;
+          const canAfford=state.nexus>=item.price;
+          return `<div class="shop-card r-${item.rarity}${locked?' locked':''}${bought?' owned':''}" onclick="tryBuy('${item.id}')">
+            <div class="shop-icon">${item.icon}</div>
+            <div class="shop-name">${item.name}</div>
+            <div class="shop-price">
+              <span class="shop-price-icon">◈</span>
+              <span class="shop-price-val">${item.price.toLocaleString('fr-FR')}</span>
+            </div>
+            ${locked?`<div class="shop-lock-reason">${lockReason(item)}</div>`:''}
+            ${!locked&&!canAfford&&!bought?`<div class="shop-lock-reason">Il te manque ${(item.price-state.nexus).toLocaleString('fr-FR')} ◈</div>`:''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+  document.getElementById('shopContent').innerHTML=html;
+}
+
+// ===== RENDER TROPHIES =====
+function renderTrophies(){
+  document.getElementById('trophiesGrid').innerHTML=TROPHIES.map(t=>{
+    const earned=t.cond(state);
+    return `<div class="trophy-card${earned?' earned':''}">
+      <div class="trophy-icon">${t.icon}</div>
+      <div class="trophy-name">${t.name}</div>
+      <div class="trophy-desc">${t.desc}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll(){
+  renderChar();
+  renderQuests();
+  renderObj();
+  renderShop();
+  renderTrophies();
+}
+
+// ===== INTERACTIONS =====
+function toggleQuest(id){
+  const q=QUESTS.find(x=>x.id===id);
+  if(!q) return;
+  const done=state.questsDone;
+  if(done.includes(id)){
+    state.questsDone=done.filter(d=>d!==id);
+    state.totalQ=Math.max(0,state.totalQ-1);
+    state.xp=Math.max(0,state.xp-q.xp);
+    state.nexus=Math.max(0,state.nexus-q.nx);
+    state.totalNxEarned=Math.max(0,state.totalNxEarned-q.nx);
+    if(id==='gym') state.gymSessions=Math.max(0,state.gymSessions-1);
+    if(id==='meditat') state.meditSessions=Math.max(0,state.meditSessions-1);
+    if(id==='walk') state.walkDays=Math.max(0,state.walkDays-1);
+    if(id==='noalco') state.noAlcoDays=Math.max(0,state.noAlcoDays-1);
+    state.moral=Math.max(0,state.moral-1);
+  } else {
+    state.questsDone.push(id);
+    state.totalQ++;
+    gainXP(q.xp);
+    gainNx(q.nx);
+    if(id==='gym'){state.gymSessions++; showNotif('💪 SÉANCE VALIDÉE',`+${q.xp} XP & +${q.nx} ◈ Nexus — corps en construction !`);}
+    if(id==='meditat') state.meditSessions++;
+    if(id==='walk') state.walkDays++;
+    if(id==='noalco') state.noAlcoDays++;
+    state.moral=Math.min(100,state.moral+(id==='meditat'?4:id==='gym'?3:id==='walk'?2:1));
+    state.focus=Math.min(100,state.focus+(id==='sp'?5:id==='meditat'?4:2));
+    showXPPop(q.xp, q.nx);
+    // Perfect day check
+    if(QUESTS.every(x=>state.questsDone.includes(x.id))){
+      state.perfectDays++;
+      state.currentStreak++;
+      state.maxStreak=Math.max(state.maxStreak,state.currentStreak);
+      state.lastCompletedDate=today();
+      gainXP(50); gainNx(25);
+      // Streak bonuses
+      if(state.currentStreak===7){ gainNx(30); showNotif('⚡ STREAK 7 JOURS','+30 ◈ Nexus bonus — une semaine de feu !'); }
+      if(state.currentStreak===30){ gainNx(100); showNotif('🏆 STREAK 30 JOURS','+100 ◈ Nexus bonus — tu es INVINCIBLE !'); }
+      setTimeout(()=>showNotif('✦ JOURNÉE PARFAITE','Toutes les quêtes accomplies ! +50 XP & +25 ◈'),300);
+    }
+  }
+  checkTrophies();
+  saveState();
+  renderAll();
+}
+
+function toggleObj(id){
+  const done=state.objDone;
+  if(done.includes(id)){
+    state.objDone=done.filter(d=>d!==id);
+  } else {
+    state.objDone.push(id);
+    gainXP(200); gainNx(100);
+    showXPPop(200,100);
+    showNotif('✦ OBJECTIF ATTEINT','Netero progresse. +200 XP & +100 ◈');
+  }
+  checkTrophies(); saveState(); renderAll();
+}
+
+function gainXP(amount){
+  state.xp+=amount;
+  let leveled=false;
+  while(state.xp>=xpForLevel(state.level)){
+    state.xp-=xpForLevel(state.level);
+    state.level++;
+    leveled=true;
+    state.moral=Math.min(100,state.moral+8);
+    state.focus=Math.min(100,state.focus+8);
+    gainNx(30);
+  }
+  if(leveled) setTimeout(showLevelup,200);
+}
+
+function gainNx(amount){
+  state.nexus+=amount;
+  state.totalNxEarned+=amount;
+}
+
+function addSale(){
+  const v=parseFloat(document.getElementById('spSaleInput').value);
+  if(isNaN(v)||v<=0) return;
+  state.spSales++; state.spRevenue+=v;
+  gainXP(100); gainNx(20);
+  showXPPop(100,20);
+  showNotif('💰 VENTE!',`+${v}€ — SilencePaw grandit ! +100 XP & +20 ◈`);
+  document.getElementById('spSaleInput').value='';
+  checkTrophies(); saveState(); renderAll();
+}
+
+function setMonthly(){
+  const v=parseFloat(document.getElementById('monthlyInput').value);
+  if(isNaN(v)||v<0) return;
+  state.monthlyRevenue=v;
+  document.getElementById('monthlyInput').value='';
+  checkTrophies(); saveState(); renderAll();
+  showNotif('◈ REVENU MIS À JOUR',`${v}€/mois déclaré — nouvelles récompenses peut-être débloquées !`);
+}
+
+// ===== SHOP =====
+function tryBuy(id){
+  const item=SHOP_ITEMS.find(x=>x.id===id);
+  if(!item) return;
+  const rev=state.monthlyRevenue;
+  if(item.revReq>0 && rev<item.revReq){
+    showNotif('🔒 Verrouillé',`Nécessite ${item.revReq}€/mois de revenus`);
+    return;
+  }
+  if(state.nexus<item.price){
+    showNotif('◈ Nexus insuffisants',`Il te manque ${(item.price-state.nexus).toLocaleString('fr-FR')} ◈`);
+    return;
+  }
+  // open confirm
+  pendingPurchase=item;
+  document.getElementById('confirmIcon').textContent=item.icon;
+  document.getElementById('confirmName').textContent=item.name;
+  document.getElementById('confirmPrice').textContent=item.price.toLocaleString('fr-FR');
+  const remaining=state.nexus-item.price;
+  document.getElementById('confirmWarn').textContent=`Il te restera ${remaining.toLocaleString('fr-FR')} ◈ après cet achat.`;
+  document.getElementById('confirmOverlay').classList.add('active');
+}
+
+function closeConfirm(){ document.getElementById('confirmOverlay').classList.remove('active'); pendingPurchase=null; }
+
+function doPurchase(){
+  if(!pendingPurchase) return;
+  const item=pendingPurchase;
+  state.nexus-=item.price;
+  const existing=state.purchased.find(x=>x.id===item.id);
+  if(existing) existing.count++;
+  else state.purchased.push({id:item.id,count:1});
+  closeConfirm();
+  showNotif(`♛ ACHETÉ — ${item.name}`,`Tu l'as mérité. Profites-en bien !`);
+  saveState(); renderAll();
+}
+
+function checkTrophies(){
+  TROPHIES.forEach(t=>{
+    if(t.cond(state)&&!state.trophiesEarned.includes(t.id)){
+      state.trophiesEarned.push(t.id);
+      setTimeout(()=>showNotif(`★ TROPHÉE : ${t.name}`,t.desc),600);
+    }
+  });
+}
+
+function showXPPop(xp, nx){
+  const pop1=document.createElement('div'); pop1.className='xp-pop';
+  pop1.textContent=`+${xp} XP`;
+  pop1.style.left=(Math.random()*150+80)+'px'; pop1.style.top=(window.scrollY+180)+'px';
+  document.body.appendChild(pop1); setTimeout(()=>pop1.remove(),1600);
+  if(nx){
+    const pop2=document.createElement('div'); pop2.className='nx-pop';
+    pop2.textContent=`+${nx} ◈`;
+    pop2.style.left=(Math.random()*150+100)+'px'; pop2.style.top=(window.scrollY+220)+'px';
+    document.body.appendChild(pop2); setTimeout(()=>pop2.remove(),1600);
+  }
+}
+
+function showLevelup(){
+  document.getElementById('levelupNum').textContent=state.level;
+  const msgs=['Netero grandit. La légende s\'écrit.','Le chemin s\'ouvre. Continue.','Chaque niveau est une victoire sur hier.','Tu n\'es plus le même qu\'au début.','La liberté est plus proche.','Rien ne peut t\'arrêter.','Le monde commence à te voir.','Tu forges ta propre destinée.','Presque au sommet.','NETERO — LÉGENDE ACCOMPLIE.'];
+  document.getElementById('levelupMsg').textContent=msgs[Math.min(state.level-2,msgs.length-1)];
+  document.getElementById('levelupOverlay').classList.add('active');
+}
+function closeLevelup(){ document.getElementById('levelupOverlay').classList.remove('active'); renderAll(); }
+
+function showNotif(title,text){
+  const c=document.getElementById('notifContainer');
+  const n=document.createElement('div'); n.className='notif';
+  n.innerHTML=`<div class="notif-title">${title}</div><div class="notif-text">${text}</div>`;
+  c.appendChild(n);
+  setTimeout(()=>{ n.style.animation='notifOut 0.4s forwards'; setTimeout(()=>n.remove(),400); },3500);
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['quetes','objectifs','boutique','trophees'][i]===name);
+  });
+  document.querySelectorAll('.tab-content').forEach(tc=>tc.classList.toggle('active',tc.id==='tab-'+name));
+}
+
+function confirmReset(){
+  if(confirm('Réinitialiser les quêtes du jour ?')){ state.questsDone=[]; saveState(); renderAll(); }
+}
+
+function createStars(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div'); s.className='star';
+    const sz=Math.random()*2+0.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${Math.random()*4+2}s;--delay:${-Math.random()*6}s;--min:${Math.random()*0.1};--max:${Math.random()*0.5+0.3}`;
+    c.appendChild(s);
+  }
+}
+
+function renderDate(){
+  document.getElementById('dateDisplay').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase();
+}
+
+loadState(); createStars(); renderDate(); renderAll();
+</script>
+</body>
+</html>
